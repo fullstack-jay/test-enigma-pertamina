@@ -6,7 +6,7 @@ import { useAuthStore } from '@/src/store/authStore';
 import { useEmployeeStore } from '@/src/store/employeeStore';
 import { usePositionStore } from '@/src/store/positionStore';
 import { Employee, EmployeeInput } from '@/src/@types/employee';
-import { validateEmployee } from '@/src/validators/employeeValidator';
+import { validateEmployee, EmployeeErrors } from '@/src/validators/employeeValidator';
 import Swal from 'sweetalert2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,7 +72,7 @@ export default function MasterKaryawanPage() {
     nip: '',
     jenisKelamin: 'Pria',
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<EmployeeErrors>({});
   const [sortColumn, setSortColumn] = useState<string>('nama');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -203,8 +203,8 @@ export default function MasterKaryawanPage() {
 
   const handleDelete = async (id: string, nama: string) => {
     Swal.fire({
-      title: 'Apakah Anda yakin?',
-      text: `Ingin menghapus data karyawan "${nama}"?`,
+      title: 'Konfirmasi',
+      text: `Apakah anda akan menghapus data "${nama} ini"?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#ef4444',
@@ -305,7 +305,7 @@ export default function MasterKaryawanPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <p className="text-sm text-gray-600">
-              Selamat datang, {user?.username || 'User'}
+              Selamat datang, {user?.username ?? 'User'}
             </p>
             <Button variant="outline" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
@@ -591,7 +591,7 @@ export default function MasterKaryawanPage() {
                   const position = positions.find((pos) => pos.name === value);
                   setFormData({
                     ...formData,
-                    jabatan: value,
+                    jabatan: value ?? '',
                     positionId: position ? position.id : 0,
                   });
                 }}
